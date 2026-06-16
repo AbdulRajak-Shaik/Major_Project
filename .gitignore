@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Database
+# Note: Usually ignored, but kept here for easy academic demo setup
+# database/*.db
+# database/*.sqlite3
+
+# Datasets
+# Note: Usually ignored, but kept here for easy academic demo setup
+# dataset/*.csv
+
+# IDEs and OS specific files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

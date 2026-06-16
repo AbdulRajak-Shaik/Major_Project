@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold text-primary">Smart Healthcare System</h1>
+        <p class="col-md-8 fs-4">Federated Learning with Edge Computing for Privacy-Preserving Heart Disease Prediction.</p>
+        <p>This project demonstrates a secure way for multiple hospitals to train a global predictive model without ever sharing raw patient data.</p>
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg mt-3" type="button">Access System</a>
+    </div>
+</div>
+
+<div class="row align-items-md-stretch mt-4">
+    <div class="col-md-6">
+        <div class="h-100 p-5 bg-white border rounded-3 shadow-sm">
+            <h2>Federated Learning</h2>
+            <p>Training happens locally at the edge nodes (hospitals). Only model weights are shared, ensuring 100% data privacy.</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="h-100 p-5 bg-white border rounded-3 shadow-sm">
+            <h2>Edge Computing</h2>
+            <p>Reducing latency and communication costs by pushing the computational load to the local hospital servers.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

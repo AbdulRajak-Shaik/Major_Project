@@ -1,0 +1,7 @@
+flask
+flwr
+scikit-learn
+pandas
+numpy
+mysql-connector-python
+ucimlrepo

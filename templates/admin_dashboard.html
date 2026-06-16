@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Users</h5>
+                <h2 class="card-text">{{ users_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Active Hospitals</h5>
+                <h2 class="card-text">{{ hospitals_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Predictions</h5>
+                <h2 class="card-text">{{ predictions_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                Performance Comparison (FL vs Centralized)
+            </div>
+            <div class="card-body">
+                <canvas id="performanceChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                Federated Learning Controls
+            </div>
+            <div class="card-body text-center d-flex flex-column justify-content-center">
+                <button id="startFlBtn" class="btn btn-primary btn-lg mb-3">Start FL Round</button>
+                <div id="flStatus" class="text-success" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        Recent Federated Rounds
+    </div>
+    <div class="card-body">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Round ID</th>
+                    <th>Round Number</th>
+                    <th>Global Accuracy</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rounds %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.round_number }}</td>
+                    <td>{{ r.global_accuracy }}%</td>
+                    <td>{{ r.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('startFlBtn').addEventListener('click', function() {
+        this.disabled = true;
+        this.innerText = 'Running...';
+        
+        fetch("{{ url_for('start_fl_round') }}", {
+            method: 'POST',
+        })
+        .then(response => response.json())
+        .then(data => {
+            const status = document.getElementById('flStatus');
+            status.style.display = 'block';
+            status.innerText = data.message;
+            this.innerText = 'Start FL Round';
+            this.disabled = false;
+            setTimeout(() => window.location.reload(), 2000);
+        });
+    });
+
+    // Chart.js Mock Data
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    const myChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Accuracy', 'Communication Cost', 'Latency'],
+            datasets: [
+                {
+                    label: 'Centralized',
+                    data: [89, 100, 80],
+                    backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                },
+                {
+                    label: 'Federated Edge',
+                    data: [87, 20, 30],
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                }
+            ]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
