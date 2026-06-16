@@ -5,3 +5,4 @@ pandas
 numpy
 mysql-connector-python
 ucimlrepo
+gunicorn
