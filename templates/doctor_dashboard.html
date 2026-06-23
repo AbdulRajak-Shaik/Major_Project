@@ -17,7 +17,7 @@
                     <div class="row mb-3">
                         <div class="col-12 col-md-4 mb-2"><label>Resting BP</label><input type="number" name="trestbps" class="form-control" required value="145"></div>
                         <div class="col-12 col-md-4 mb-2"><label>Cholesterol</label><input type="number" name="chol" class="form-control" required value="250"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Fasting BS (>120 = 1)</label><input type="number" name="fbs" class="form-control" required value="0"></div>
+                        <div class="col-12 col-md-4 mb-2"><label>Fasting BS (&gt;120 = 1)</label><input type="number" name="fbs" class="form-control" required value="0"></div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-12 col-md-4 mb-2"><label>Rest ECG (0-2)</label><input type="number" name="restecg" class="form-control" required value="1"></div>
@@ -35,29 +35,42 @@
             </div>
         </div>
     </div>
-    
+
     <div class="col-md-4">
         {% if prediction %}
-        <div class="card shadow-sm border-danger">
-            <div class="card-header bg-danger text-white">
-                Prediction Results
-            </div>
-            <div class="card-body text-center">
-                <h3 class="text-danger">{{ prediction.risk_level }}</h3>
-                <h1 class="display-4 fw-bold">{{ prediction.probability }}%</h1>
-                <p class="text-muted">Probability of Heart Disease</p>
-                <hr>
-                {% if prediction.risk_level == 'High Risk' %}
+            {% if prediction.risk_level == 'High Risk' %}
+            <div class="card shadow-sm border-danger mb-4">
+                <div class="card-header bg-danger text-white">Prediction Results</div>
+                <div class="card-body text-center">
+                    <h3 class="text-danger">⚠️ {{ prediction.risk_level }}</h3>
+                    <h1 class="display-4 fw-bold text-danger">{{ prediction.probability }}%</h1>
+                    <p class="text-muted">Probability of Heart Disease</p>
+                    <hr>
                     <p><strong>Recommendation:</strong> Consult Cardiologist immediately for further tests.</p>
-                {% elif prediction.risk_level == 'Low Risk' %}
-                    <p><strong>Recommendation:</strong> Risk is low. Maintain a healthy lifestyle and schedule regular checkups.</p>
-                {% else %}
-                    <p><strong>Recommendation:</strong> {{ prediction.risk_level }}</p>
-                {% endif %}
+                </div>
             </div>
-        </div>
+            {% elif prediction.risk_level == 'Low Risk' %}
+            <div class="card shadow-sm border-success mb-4">
+                <div class="card-header bg-success text-white">Prediction Results</div>
+                <div class="card-body text-center">
+                    <h3 class="text-success">✅ {{ prediction.risk_level }}</h3>
+                    <h1 class="display-4 fw-bold text-success">{{ prediction.probability }}%</h1>
+                    <p class="text-muted">Probability of Heart Disease</p>
+                    <hr>
+                    <p><strong>Recommendation:</strong> Risk is low. Maintain a healthy lifestyle and schedule regular checkups.</p>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow-sm border-warning mb-4">
+                <div class="card-header bg-warning">Prediction Results</div>
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ prediction.risk_level }}</h3>
+                    <p>{{ prediction.probability }}%</p>
+                </div>
+            </div>
+            {% endif %}
         {% else %}
-        <div class="card shadow-sm h-100">
+        <div class="card shadow-sm h-100 mb-4">
             <div class="card-body d-flex align-items-center justify-content-center text-muted">
                 Submit patient details to view prediction.
             </div>
@@ -65,4 +78,37 @@
         {% endif %}
     </div>
 </div>
+
+<!-- Recent Prediction History -->
+{% if history %}
+<div class="card shadow-sm mt-2">
+    <div class="card-header">Recent Prediction History</div>
+    <div class="card-body table-responsive">
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th>Risk Level</th>
+                    <th>Probability</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in history %}
+                <tr>
+                    <td>
+                        {% if h.risk_level == 'High Risk' %}
+                        <span class="badge bg-danger">{{ h.risk_level }}</span>
+                        {% else %}
+                        <span class="badge bg-success">{{ h.risk_level }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ h.probability }}%</td>
+                    <td>{{ h.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
 {% endblock %}

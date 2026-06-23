@@ -58,29 +58,40 @@
     <div class="card-header">
         Recent Federated Rounds
     </div>
-    <div class="card-body">
-        <table class="table table-striped">
+    <div class="card-body table-responsive">
+        <table class="table table-striped table-sm">
             <thead>
                 <tr>
-                    <th>Round ID</th>
-                    <th>Round Number</th>
-                    <th>Global Accuracy</th>
+                    <th>Round</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1 Score</th>
+                    <th>Loss</th>
+                    <th>Time (s)</th>
                     <th>Timestamp</th>
                 </tr>
             </thead>
             <tbody>
                 {% for r in rounds %}
                 <tr>
-                    <td>{{ r.id }}</td>
                     <td>{{ r.round_number }}</td>
-                    <td>{{ r.global_accuracy }}%</td>
+                    <td>{{ "%.2f"|format(r.global_accuracy) if r.global_accuracy else 'N/A' }}%</td>
+                    <td>{{ "%.2f"|format(r.precision) if r.precision else 'N/A' }}%</td>
+                    <td>{{ "%.2f"|format(r.recall) if r.recall else 'N/A' }}%</td>
+                    <td>{{ "%.2f"|format(r.f1_score) if r.f1_score else 'N/A' }}%</td>
+                    <td>{{ "%.4f"|format(r.loss) if r.loss else 'N/A' }}</td>
+                    <td>{{ "%.3f"|format(r.training_time) if r.training_time else 'N/A' }}</td>
                     <td>{{ r.timestamp }}</td>
                 </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted">No federated rounds yet. Click "Start FL Round" above.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
 {% endblock %}
 
 {% block scripts %}

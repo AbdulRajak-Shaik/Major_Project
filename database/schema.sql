@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS federated_rounds (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     round_number INTEGER,
     global_accuracy REAL,
+    precision REAL,
+    recall REAL,
+    f1_score REAL,
+    loss REAL,
+    training_time REAL,
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 

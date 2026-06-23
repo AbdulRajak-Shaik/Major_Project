@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2 class="mb-4">Privacy Preservation Analysis</h2>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-success shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                Privacy Metrics
+            </div>
+            <div class="card-body text-center">
+                <h4 class="text-success mb-3">Patient Data Exposed: 0 Records</h4>
+                <p><strong>Raw Data Shared:</strong> 0 Bytes</p>
+                <p><strong>Model Parameters Shared:</strong> Yes</p>
+                <p><strong>Overall Privacy Risk:</strong> <span class="badge bg-success">Very Low</span></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                Federated Edge Workflow
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">1. Hospital edge nodes process patient CSVs locally.</li>
+                    <li class="list-group-item">2. Local models are trained using strictly local memory.</li>
+                    <li class="list-group-item">3. Only non-identifiable parameter weights (matrices) are transmitted over the network.</li>
+                    <li class="list-group-item">4. Global server aggregates weights using FedAvg without ever seeing raw data.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

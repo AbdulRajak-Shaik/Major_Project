@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h2 class="mb-4">System Architecture Visualization</h2>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body text-center">
+        <!-- A simple CSS/HTML representation of the FL workflow -->
+        <div class="d-flex justify-content-around align-items-center mb-5 mt-4">
+            <div class="text-center">
+                <div class="p-3 bg-primary text-white rounded mb-2 shadow-sm">Hospital A (Edge)</div>
+                <small>Local Data + Preprocessing</small>
+            </div>
+            <div class="text-center">
+                <div class="p-3 bg-primary text-white rounded mb-2 shadow-sm">Hospital B (Edge)</div>
+                <small>Local Data + Preprocessing</small>
+            </div>
+            <div class="text-center">
+                <div class="p-3 bg-primary text-white rounded mb-2 shadow-sm">Hospital C (Edge)</div>
+                <small>Local Data + Preprocessing</small>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-around align-items-center mb-5 text-muted">
+            <div><i class="bi bi-arrow-down" style="font-size: 2rem;"></i><br><small>Train locally</small></div>
+            <div><i class="bi bi-arrow-down" style="font-size: 2rem;"></i><br><small>Train locally</small></div>
+            <div><i class="bi bi-arrow-down" style="font-size: 2rem;"></i><br><small>Train locally</small></div>
+        </div>
+
+        <div class="d-flex justify-content-center mb-5">
+            <div class="p-4 bg-success text-white rounded shadow-sm w-50">
+                <h4>Flower Server (FedAvg)</h4>
+                <small>Aggregates parameters strictly without seeing raw patient data</small>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center mb-5 text-muted">
+            <div><i class="bi bi-arrow-down" style="font-size: 2rem;"></i><br><small>Broadcasts Global Model</small></div>
+        </div>
+
+        <div class="d-flex justify-content-center">
+            <div class="p-3 bg-danger text-white rounded shadow-sm w-50">
+                <h4>Doctor Dashboard</h4>
+                <small>Uses the global privacy-preserved model for real-time predictions</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

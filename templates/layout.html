@@ -18,6 +18,28 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     {% if session.get('user_id') %}
+                        {% if session.get('role') == 'admin' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('research_dashboard') }}">Research Metrics</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('privacy_dashboard') }}">Privacy Analysis</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('architecture') }}">Architecture</a>
+                            </li>
+                        {% elif session.get('role') == 'hospital' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('hospital_dashboard') }}">Hospital Dashboard</a>
+                            </li>
+                        {% elif session.get('role') == 'doctor' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('doctor_dashboard') }}">Doctor Dashboard</a>
+                            </li>
+                        {% endif %}
                         <li class="nav-item">
                             <span class="nav-link text-light">Logged in as: {{ session.get('username') }}</span>
                         </li>

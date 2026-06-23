@@ -2,19 +2,29 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 import os
 import sqlite3
 from database.db import get_user_by_username, execute_query, init_db
-from models.ml_engine import HeartDiseaseModel
+from models.logistic import LogisticHeartDiseaseModel
 import pandas as pd
+import subprocess
+import sys
 
-# Initialize a global model for demonstration
-global_model = HeartDiseaseModel(model_type='logistic')
+global_model = LogisticHeartDiseaseModel()
 dataset_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dataset', 'heart.csv')
+model_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'global_model.pkl')
+
 if os.path.exists(dataset_path):
     try:
         df = pd.read_csv(dataset_path)
+        # Always train on full dataset first — this fits the scaler properly
         global_model.train(df)
-        print("Global model trained successfully on full dataset.")
+        print("Baseline model trained on full dataset (scaler fitted).")
+        
+        # Then overlay federated weights (without overwriting the fitted scaler)
+        if global_model.load_weights_only(model_path):
+            print("Loaded Federated Global Model weights.")
+        else:
+            print("No federated global model found. Using baseline model.")
     except Exception as e:
-        print(f"Failed to train global model: {e}")
+        print(f"Failed to initialize global model: {e}")
 
 app = Flask(__name__)
 app.secret_key = 'super_secret_key_healthcare'
@@ -104,55 +114,179 @@ def hospital_dashboard():
 def upload_dataset():
     if session.get('role') != 'hospital':
         return redirect(url_for('login'))
-        
+
     file = request.files.get('dataset_file')
-    if file and file.filename.endswith('.csv'):
-        # Save it to the hospital's local edge dataset file based on username
-        # e.g., hospital1 -> client_1_data.csv (we'll just use their username for now)
-        dataset_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dataset', f"{session['username']}_data.csv")
-        file.save(dataset_path)
+    if not file or not file.filename.endswith('.csv'):
+        return render_template('hospital_dashboard.html',
+                               error='Please upload a valid CSV file.')
+    try:
+        import io
+        raw_df = pd.read_csv(io.BytesIO(file.read()))
+
+        # Step 1: Detect target column BEFORE encoding
+        TARGET_CANDIDATES = ['num', 'target', 'HeartDisease', 'heart_disease',
+                             'condition', 'label', 'class', 'output', 'disease']
+        target_col = None
+        for candidate in TARGET_CANDIDATES:
+            if candidate in raw_df.columns:
+                target_col = candidate
+                break
+        if target_col is None:
+            target_col = raw_df.columns[-1]
+
+        # Step 2: Drop non-predictive metadata columns (keep target)
+        DROP_COLS = ['id', 'dataset', 'index', 'patient_id', 'name']
+        cols_to_drop = [c for c in DROP_COLS if c in raw_df.columns and c != target_col]
+        raw_df = raw_df.drop(columns=cols_to_drop, errors='ignore')
+
+        # Step 3: Only drop rows where the TARGET is missing
+        raw_df = raw_df.dropna(subset=[target_col])
+
+        # Step 4: Explicitly map known string columns to UCI standard integers
+        # This prevents pd.factorize from randomly scrambling the feature space!
+        def clean_val(v):
+            return str(v).lower().strip() if pd.notnull(v) else ""
+
+        if 'sex' in raw_df.columns:
+            raw_df['sex'] = raw_df['sex'].apply(lambda x: 1 if 'male' in clean_val(x) and 'female' not in clean_val(x) else (0 if 'female' in clean_val(x) else x))
+        if 'cp' in raw_df.columns:
+            raw_df['cp'] = raw_df['cp'].apply(lambda x: 1 if 'typical' in clean_val(x) and 'atypical' not in clean_val(x) else (2 if 'atypical' in clean_val(x) else (3 if 'non' in clean_val(x) else (4 if 'asymptom' in clean_val(x) else x))))
+        if 'fbs' in raw_df.columns:
+            raw_df['fbs'] = raw_df['fbs'].apply(lambda x: 1 if clean_val(x) in ['true', 'yes', '1'] or x is True else (0 if clean_val(x) in ['false', 'no', '0'] or x is False else x))
+        if 'exang' in raw_df.columns:
+            raw_df['exang'] = raw_df['exang'].apply(lambda x: 1 if clean_val(x) in ['true', 'yes', '1'] or x is True else (0 if clean_val(x) in ['false', 'no', '0'] or x is False else x))
+        if 'restecg' in raw_df.columns:
+            raw_df['restecg'] = raw_df['restecg'].apply(lambda x: 0 if 'norm' in clean_val(x) else (1 if 'st' in clean_val(x) or 'abnorm' in clean_val(x) else (2 if 'hyper' in clean_val(x) or 'lv' in clean_val(x) else x)))
+        if 'slope' in raw_df.columns:
+            raw_df['slope'] = raw_df['slope'].apply(lambda x: 1 if 'up' in clean_val(x) else (2 if 'flat' in clean_val(x) else (3 if 'down' in clean_val(x) else x)))
+        if 'thal' in raw_df.columns:
+            raw_df['thal'] = raw_df['thal'].apply(lambda x: 3 if 'norm' in clean_val(x) else (6 if 'fix' in clean_val(x) else (7 if 'revers' in clean_val(x) else x)))
+
+        # For any remaining string/boolean columns, fallback to factorize
+        for col in raw_df.columns:
+            if raw_df[col].dtype == object or str(raw_df[col].dtype) == 'bool':
+                raw_df[col] = pd.factorize(raw_df[col])[0]
+            raw_df[col] = pd.to_numeric(raw_df[col], errors='coerce')
+
+        # Step 5: Fill remaining missing values with column median (NOT dropna)
+        raw_df = raw_df.fillna(raw_df.median(numeric_only=True))
+
+        # Step 6: Rename target to 'num' and binarize (0 vs >0)
+        if target_col != 'num':
+            raw_df = raw_df.rename(columns={target_col: 'num'})
+        raw_df['num'] = raw_df['num'].apply(lambda x: 1 if x > 0 else 0)
+
+        # Step 7: Select the 13 standard UCI feature columns if they exist
+        UCI_FEATURES = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs',
+                        'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
         
-    return redirect(url_for('hospital_dashboard'))
+        # Auto-map misspelled columns (like 'thalch' -> 'thalach')
+        col_rename_map = {}
+        for c in raw_df.columns:
+            if c not in UCI_FEATURES and c != 'num':
+                if c == 'thalch': col_rename_map[c] = 'thalach'
+                
+        if col_rename_map:
+            raw_df = raw_df.rename(columns=col_rename_map)
+
+        feature_cols = [c for c in raw_df.columns if c != 'num']
+        matching_uci = [c for c in UCI_FEATURES if c in feature_cols]
+        if len(matching_uci) == 13:
+            raw_df = raw_df[UCI_FEATURES + ['num']]
+        elif len(feature_cols) >= 13:
+            raw_df = raw_df[feature_cols[:13] + ['num']]
+
+        if len(raw_df) < 5:
+            return render_template('hospital_dashboard.html',
+                                   error=f'Too few valid rows ({len(raw_df)}) after processing. Check your file.')
+
+        # Step 8: Save preprocessed CSV
+        save_path = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), 'dataset',
+            f"{session['username']}_data.csv"
+        )
+        raw_df.to_csv(save_path, index=False)
+        high = int(raw_df['num'].sum())
+        low = len(raw_df) - high
+        return render_template('hospital_dashboard.html',
+                               success=f'Dataset uploaded! {len(raw_df)} records saved '
+                                       f'({high} high-risk, {low} low-risk).')
+
+    except Exception as e:
+        return render_template('hospital_dashboard.html',
+                               error=f'Upload failed: {str(e)}')
 
 @app.route('/doctor_dashboard', methods=['GET', 'POST'])
 def doctor_dashboard():
     if session.get('role') != 'doctor':
         return redirect(url_for('login'))
-        
+
     prediction = None
     if request.method == 'POST':
-        # Collect data
         data = request.form.to_dict()
         try:
+            # Reload federated weights without overwriting the fitted scaler
+            if os.path.exists(model_path):
+                global_model.load_weights_only(model_path)
+
             features_dict = {k: float(v) for k, v in data.items()}
             if global_model.is_trained:
                 pred, prob = global_model.predict(features_dict)
+                risk_level = 'High Risk' if pred == 1 else 'Low Risk'
+                probability = round(prob * 100, 2)
                 prediction = {
-                    'risk_level': 'High Risk' if pred == 1 else 'Low Risk',
-                    'probability': round(prob * 100, 2)
+                    'risk_level': risk_level,
+                    'probability': probability
                 }
+                # Save prediction to database
+                execute_query(
+                    "INSERT INTO predictions (doctor_id, risk_level, probability) VALUES (?, ?, ?)",
+                    (session['user_id'], risk_level, probability),
+                    commit=True
+                )
             else:
-                prediction = {
-                    'risk_level': 'Model not trained',
-                    'probability': 0.0
-                }
+                prediction = {'risk_level': 'Model not trained', 'probability': 0.0}
         except Exception as e:
-            prediction = {
-                'risk_level': f'Error: {str(e)}',
-                'probability': 0.0
-            }
-    return render_template('doctor_dashboard.html', prediction=prediction)
+            prediction = {'risk_level': f'Error: {str(e)}', 'probability': 0.0}
+
+    # Fetch recent predictions by this doctor
+    history = execute_query(
+        "SELECT * FROM predictions WHERE doctor_id = ? ORDER BY id DESC LIMIT 10",
+        (session['user_id'],), fetchall=True
+    )
+
+    return render_template('doctor_dashboard.html', prediction=prediction, history=history)
 
 @app.route('/start_fl_round', methods=['POST'])
 def start_fl_round():
     if session.get('role') != 'admin':
         return jsonify({'error': 'Unauthorized'}), 401
     
-    # Normally this would trigger a subprocess or async task to run fl_server.py
-    # Here we mock it for demonstration
-    execute_query("INSERT INTO federated_rounds (round_number, global_accuracy) VALUES (?, ?)", (1, 88.5), commit=True)
+    # Launch federated learning asynchronously
+    script_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'federated', 'run_fl.py')
+    subprocess.Popen([sys.executable, script_path])
     
-    return jsonify({'success': True, 'message': 'Federated Learning Round Started successfully!'})
+    return jsonify({'success': True, 'message': 'Federated Learning Round Started asynchronously!'})
+
+@app.route('/research_dashboard')
+def research_dashboard():
+    from evaluation.comparison import evaluate_models
+    from evaluation.communication import evaluate_communication_cost
+    from evaluation.latency import evaluate_latency
+    
+    comp_results = evaluate_models()
+    comm_results = evaluate_communication_cost()
+    lat_results = evaluate_latency()
+    
+    return render_template('research_dashboard.html', comp=comp_results, comm=comm_results, lat=lat_results)
+
+@app.route('/privacy_dashboard')
+def privacy_dashboard():
+    return render_template('privacy_dashboard.html')
+
+@app.route('/architecture')
+def architecture():
+    return render_template('architecture.html')
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
