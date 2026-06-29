@@ -270,14 +270,24 @@ def start_fl_round():
 
 @app.route('/research_dashboard')
 def research_dashboard():
+    # BUG FIX: Added login guard — route was previously accessible without authentication
+    if session.get('role') != 'admin':
+        return redirect(url_for('login'))
+
     from evaluation.comparison import evaluate_models
     from evaluation.communication import evaluate_communication_cost
     from evaluation.latency import evaluate_latency
-    
+
     comp_results = evaluate_models()
     comm_results = evaluate_communication_cost()
-    lat_results = evaluate_latency()
-    
+    lat_results  = evaluate_latency()
+
+    # BUG FIX: Ensure lat_results always has required keys so template never crashes
+    lat_results.setdefault('avg_federated_latency', 'N/A')
+    lat_results.setdefault('max_federated_latency', 'N/A')
+    lat_results.setdefault('min_federated_latency', 'N/A')
+    lat_results.setdefault('centralized_latency', 'N/A')
+
     return render_template('research_dashboard.html', comp=comp_results, comm=comm_results, lat=lat_results)
 
 @app.route('/privacy_dashboard')
