@@ -7,3 +7,7 @@ mysql-connector-python
 ucimlrepo
 gunicorn
 xgboost
+pytesseract
+pdfplumber
+pillow
+opencv-python

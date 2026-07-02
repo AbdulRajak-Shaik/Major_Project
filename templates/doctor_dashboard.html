@@ -4,33 +4,75 @@
 <div class="row">
     <div class="col-md-8">
         <div class="card shadow-sm mb-4">
-            <div class="card-header bg-success text-white">
-                Patient Heart Disease Prediction
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold">Patient Heart Disease Prediction</span>
+                <button type="button" class="btn btn-sm btn-light fw-bold" data-bs-toggle="modal" data-bs-target="#scanReportModal">
+                    📄 Scan Medical Report
+                </button>
             </div>
             <div class="card-body">
-                <form method="POST">
+                <form id="predictionForm" method="POST">
                     <div class="row mb-3">
-                        <div class="col-12 col-md-4 mb-2"><label>Age</label><input type="number" name="age" class="form-control" required value="55"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Sex (1=M, 0=F)</label><input type="number" name="sex" class="form-control" required value="1"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Chest Pain (0-3)</label><input type="number" name="cp" class="form-control" required value="2"></div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" id="input-age" class="form-control" required value="55">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Sex (1=M, 0=F)</label>
+                            <input type="number" name="sex" id="input-sex" class="form-control" required value="1">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Chest Pain (0-3)</label>
+                            <input type="number" name="cp" id="input-cp" class="form-control" required value="2">
+                        </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-12 col-md-4 mb-2"><label>Resting BP</label><input type="number" name="trestbps" class="form-control" required value="145"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Cholesterol</label><input type="number" name="chol" class="form-control" required value="250"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Fasting BS (&gt;120 = 1)</label><input type="number" name="fbs" class="form-control" required value="0"></div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Resting BP</label>
+                            <input type="number" name="trestbps" id="input-trestbps" class="form-control" required value="145">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Cholesterol</label>
+                            <input type="number" name="chol" id="input-chol" class="form-control" required value="250">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Fasting BS (&gt;120 = 1)</label>
+                            <input type="number" name="fbs" id="input-fbs" class="form-control" required value="0">
+                        </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-12 col-md-4 mb-2"><label>Rest ECG (0-2)</label><input type="number" name="restecg" class="form-control" required value="1"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Max Heart Rate</label><input type="number" name="thalach" class="form-control" required value="150"></div>
-                        <div class="col-12 col-md-4 mb-2"><label>Ex Angina (1=Y)</label><input type="number" name="exang" class="form-control" required value="0"></div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Rest ECG (0-2)</label>
+                            <input type="number" name="restecg" id="input-restecg" class="form-control" required value="1">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Max Heart Rate</label>
+                            <input type="number" name="thalach" id="input-thalach" class="form-control" required value="150">
+                        </div>
+                        <div class="col-12 col-md-4 mb-2">
+                            <label class="form-label">Ex Angina (1=Y)</label>
+                            <input type="number" name="exang" id="input-exang" class="form-control" required value="0">
+                        </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-12 col-sm-6 col-md-3 mb-2"><label>Oldpeak</label><input type="number" step="0.1" name="oldpeak" class="form-control" required value="2.3"></div>
-                        <div class="col-12 col-sm-6 col-md-3 mb-2"><label>Slope (0-2)</label><input type="number" name="slope" class="form-control" required value="0"></div>
-                        <div class="col-12 col-sm-6 col-md-3 mb-2"><label>Major Vessels</label><input type="number" name="ca" class="form-control" required value="0"></div>
-                        <div class="col-12 col-sm-6 col-md-3 mb-2"><label>Thal (0-3)</label><input type="number" name="thal" class="form-control" required value="2"></div>
+                        <div class="col-12 col-sm-6 col-md-3 mb-2">
+                            <label class="form-label">Oldpeak</label>
+                            <input type="number" step="0.1" name="oldpeak" id="input-oldpeak" class="form-control" required value="2.3">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3 mb-2">
+                            <label class="form-label">Slope (0-2)</label>
+                            <input type="number" name="slope" id="input-slope" class="form-control" required value="0">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3 mb-2">
+                            <label class="form-label">Major Vessels</label>
+                            <input type="number" name="ca" id="input-ca" class="form-control" required value="0">
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3 mb-2">
+                            <label class="form-label">Thal (0-3)</label>
+                            <input type="number" name="thal" id="input-thal" class="form-control" required value="2">
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-success w-100">Predict Risk</button>
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold">Predict Risk</button>
                 </form>
             </div>
         </div>
@@ -40,7 +82,7 @@
         {% if prediction %}
             {% if prediction.risk_level == 'High Risk' %}
             <div class="card shadow-sm border-danger mb-4">
-                <div class="card-header bg-danger text-white">Prediction Results</div>
+                <div class="card-header bg-danger text-white fw-bold">Prediction Results</div>
                 <div class="card-body text-center">
                     <h3 class="text-danger">⚠️ {{ prediction.risk_level }}</h3>
                     <h1 class="display-4 fw-bold text-danger">{{ prediction.probability }}%</h1>
@@ -51,7 +93,7 @@
             </div>
             {% elif prediction.risk_level == 'Low Risk' %}
             <div class="card shadow-sm border-success mb-4">
-                <div class="card-header bg-success text-white">Prediction Results</div>
+                <div class="card-header bg-success text-white fw-bold">Prediction Results</div>
                 <div class="card-body text-center">
                     <h3 class="text-success">✅ {{ prediction.risk_level }}</h3>
                     <h1 class="display-4 fw-bold text-success">{{ prediction.probability }}%</h1>
@@ -62,17 +104,17 @@
             </div>
             {% else %}
             <div class="card shadow-sm border-warning mb-4">
-                <div class="card-header bg-warning">Prediction Results</div>
+                <div class="card-header bg-warning fw-bold text-dark">Prediction Results</div>
                 <div class="card-body text-center">
-                    <h3 class="text-warning">{{ prediction.risk_level }}</h3>
+                    <h3 class="text-warning fw-bold">{{ prediction.risk_level }}</h3>
                     <p>{{ prediction.probability }}%</p>
                 </div>
             </div>
             {% endif %}
         {% else %}
         <div class="card shadow-sm h-100 mb-4">
-            <div class="card-body d-flex align-items-center justify-content-center text-muted">
-                Submit patient details to view prediction.
+            <div class="card-body d-flex align-items-center justify-content-center text-muted text-center py-5">
+                Submit patient details or scan a report to view prediction.
             </div>
         </div>
         {% endif %}
@@ -82,9 +124,9 @@
 <!-- Recent Prediction History -->
 {% if history %}
 <div class="card shadow-sm mt-2">
-    <div class="card-header">Recent Prediction History</div>
+    <div class="card-header fw-bold">Recent Prediction History</div>
     <div class="card-body table-responsive">
-        <table class="table table-sm table-striped">
+        <table class="table table-sm table-striped align-middle">
             <thead>
                 <tr>
                     <th>Risk Level</th>
@@ -111,4 +153,179 @@
     </div>
 </div>
 {% endif %}
+
+<!-- Scan Medical Report Modal -->
+<div class="modal fade" id="scanReportModal" tabindex="-1" aria-labelledby="scanReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="scanReportModalLabel">📄 Scan Patient Medical Report</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="ocrUploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="reportFile" class="form-label fw-bold">Select PDF or Image Report (PDF, PNG, JPG, JPEG)</label>
+                        <input class="form-control" type="file" id="reportFile" name="report_file" accept=".pdf,.png,.jpg,.jpeg" required>
+                    </div>
+                    
+                    <!-- Progress Bar Container -->
+                    <div class="progress mb-3 d-none" id="uploadProgressBarContainer" style="height: 25px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success fw-bold" role="progressbar" style="width: 0%" id="uploadProgressBar">0%</div>
+                    </div>
+                    
+                    <!-- Status Alert Box -->
+                    <div class="alert d-none py-2 small" id="scanStatusAlert" role="alert"></div>
+
+                    <button type="submit" class="btn btn-success w-100 fw-bold" id="btnStartScan">Start OCR Extraction</button>
+                </form>
+
+                <!-- Extracted parameters preview -->
+                <div class="mt-4 d-none" id="extractedParamsSection">
+                    <h6 class="border-bottom pb-2 text-success fw-bold">Extracted Patient Information</h6>
+                    <div class="row text-dark small g-2" id="extractedFieldsList">
+                        <!-- Dynamic list of extracted parameters -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ocrForm = document.getElementById("ocrUploadForm");
+    const reportFileInput = document.getElementById("reportFile");
+    const progressBarContainer = document.getElementById("uploadProgressBarContainer");
+    const progressBar = document.getElementById("uploadProgressBar");
+    const statusAlert = document.getElementById("scanStatusAlert");
+    const btnStartScan = document.getElementById("btnStartScan");
+    const extractedSection = document.getElementById("extractedParamsSection");
+    const extractedList = document.getElementById("extractedFieldsList");
+
+    // Modal triggers and helper variables
+    const scanModal = new bootstrap.Modal(document.getElementById('scanReportModal'));
+
+    ocrForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const file = reportFileInput.files[0];
+        if (!file) return;
+
+        // Reset display states
+        progressBarContainer.classList.remove("d-none");
+        progressBar.style.width = "10%";
+        progressBar.innerText = "10% - Uploading...";
+        statusAlert.classList.remove("d-none", "alert-danger", "alert-success", "alert-info");
+        statusAlert.classList.add("alert-info");
+        statusAlert.innerHTML = "✔ Uploading medical report to server...";
+        btnStartScan.disabled = true;
+        extractedSection.classList.add("d-none");
+        extractedList.innerHTML = "";
+
+        const formData = new FormData();
+        formData.append("report_file", file);
+
+        // Simulated progress steps for smoother UI visual feel
+        let progressInterval = setInterval(() => {
+            let currentWidth = parseInt(progressBar.style.width);
+            if (currentWidth < 40) {
+                progressBar.style.width = "40%";
+                progressBar.innerText = "40% - Upload Successful";
+                statusAlert.innerHTML += "<br>✔ Upload Successful<br>⏳ Initializing OCR engine...";
+            } else if (currentWidth < 70) {
+                progressBar.style.width = "70%";
+                progressBar.innerText = "70% - OCR Running";
+                statusAlert.innerHTML += "<br>✔ OCR Completed<br>⏳ Extracting clinical parameters...";
+            } else if (currentWidth < 90) {
+                progressBar.style.width = "90%";
+                progressBar.innerText = "90% - Parsing Report";
+            }
+        }, 800);
+
+        fetch("/upload_report", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            clearInterval(progressInterval);
+            btnStartScan.disabled = false;
+
+            if (data.success) {
+                progressBar.style.width = "100%";
+                progressBar.innerText = "100% - Finished";
+                
+                statusAlert.classList.remove("alert-info");
+                statusAlert.classList.add("alert-success");
+                statusAlert.innerHTML = "<strong>✔ Upload Successful</strong><br><strong>✔ OCR Completed</strong><br><strong>✔ Parameters Extracted Successfully!</strong>";
+
+                extractedSection.classList.remove("d-none");
+                
+                const params = data.parameters;
+                let foundFieldsHTML = "";
+                let countFound = 0;
+
+                // Map parameters to inputs and highlight
+                for (const [key, value] of Object.entries(params)) {
+                    if (value !== null && value !== undefined) {
+                        const inputEl = document.getElementById("input-" + key);
+                        if (inputEl) {
+                            inputEl.value = value;
+                            inputEl.classList.add("is-valid");
+                            
+                            // Visual highlighting glow that fades out after 5s
+                            inputEl.style.backgroundColor = "#e8f5e9";
+                            setTimeout(() => {
+                                inputEl.style.backgroundColor = "";
+                            }, 5000);
+
+                            foundFieldsHTML += `<div class="col-6 mb-1"><strong>${key.toUpperCase()}:</strong> <span class="badge bg-success">${value}</span></div>`;
+                            countFound++;
+                        }
+                    }
+                }
+
+                if (countFound === 0) {
+                    foundFieldsHTML = '<div class="col-12 text-warning">OCR read text, but no target heart disease parameters were identified. You can enter them manually.</div>';
+                }
+
+                extractedList.innerHTML = foundFieldsHTML;
+            } else {
+                progressBarContainer.classList.add("d-none");
+                statusAlert.classList.remove("alert-info");
+                statusAlert.classList.add("alert-danger");
+                statusAlert.innerText = "❌ Scan Failed: " + (data.error || "Unknown error occurred.");
+            }
+        })
+        .catch(err => {
+            clearInterval(progressInterval);
+            btnStartScan.disabled = false;
+            progressBarContainer.classList.add("d-none");
+            statusAlert.classList.remove("alert-info");
+            statusAlert.classList.add("alert-danger");
+            statusAlert.innerText = "❌ Network Error during processing: " + err;
+        });
+    });
+
+    // Remove is-valid highlights on input change
+    const inputs = document.querySelectorAll("#predictionForm input");
+    inputs.forEach(input => {
+        input.addEventListener("input", function() {
+            this.classList.remove("is-valid");
+        });
+    });
+
+    // Handle auto-open if redirected with scan parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('scan')) {
+        scanModal.show();
+    }
+});
+</script>
 {% endblock %}

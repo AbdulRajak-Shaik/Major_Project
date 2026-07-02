@@ -277,7 +277,6 @@ def research_dashboard():
     from evaluation.comparison import evaluate_models
     from evaluation.communication import evaluate_communication_cost
     from evaluation.latency import evaluate_latency
-
     comp_results = evaluate_models()
     comm_results = evaluate_communication_cost()
     lat_results  = evaluate_latency()
@@ -297,6 +296,73 @@ def privacy_dashboard():
 @app.route('/architecture')
 def architecture():
     return render_template('architecture.html')
+
+# --- New OCR Medical Report Scan Routes ---
+@app.route('/scan_report', methods=['GET'])
+def scan_report():
+    if session.get('role') != 'doctor':
+        return redirect(url_for('login'))
+    return redirect(url_for('doctor_dashboard', scan=True))
+
+@app.route('/upload_report', methods=['POST'])
+def upload_report():
+    if session.get('role') != 'doctor':
+        return jsonify({'success': False, 'error': 'Unauthorized access'}), 403
+
+    if 'report_file' not in request.files:
+        return jsonify({'success': False, 'error': 'No file provided'}), 400
+
+    file = request.files['report_file']
+    if file.filename == '':
+        return jsonify({'success': False, 'error': 'Empty filename'}), 400
+
+    # Validate file type
+    allowed_extensions = {'.pdf', '.png', '.jpg', '.jpeg'}
+    _, ext = os.path.splitext(file.filename.lower())
+    if ext not in allowed_extensions:
+        return jsonify({'success': False, 'error': f'Unsupported file format: {ext}. Allowed: PDF, PNG, JPG, JPEG'}), 400
+
+    # Ensure upload directory exists
+    upload_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'temp_uploads')
+    os.makedirs(upload_dir, exist_ok=True)
+
+    from werkzeug.utils import secure_filename
+    filename = secure_filename(file.filename)
+    file_path = os.path.join(upload_dir, filename)
+
+    try:
+        # Save file temporarily
+        file.save(file_path)
+
+        # Parse file using OCR/PDF parser
+        from ocr.report_parser import parse_report_file
+        result = parse_report_file(file_path)
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+    finally:
+        # Clean up temporary file
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except OSError:
+                pass
+
+@app.route('/extract_parameters', methods=['POST'])
+def extract_parameters_route():
+    if session.get('role') != 'doctor':
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 403
+
+    raw_text = request.json.get('text', '') if request.is_json else request.form.get('text', '')
+    if not raw_text:
+        return jsonify({'success': False, 'error': 'No text provided'}), 400
+
+    try:
+        from ocr.parameter_extractor import extract_parameters
+        parameters = extract_parameters(raw_text)
+        return jsonify({'success': True, 'parameters': parameters})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
